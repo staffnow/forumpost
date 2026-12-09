@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="A browser-based forum research and human review workflow.">
+  <title>Forum Outreach Workspace</title>
+  <link rel="stylesheet" href="assets/app.css">
+  <script src="assets/app.js" defer></script>
+</head>
+<body>
+<main class="card card-wide">
+  <div class="topbar">
+    <div>
+      <div class="eyebrow">Forum outreach workspace · static edition</div>
+      <h1>Find a useful forum discussion</h1>
+    </div>
+    <span class="badge">Browser-local mode</span>
+  </div>
+
+  <div id="message" class="notice" role="status" aria-live="polite" hidden></div>
+  <div id="loadError" class="notice error" role="alert" hidden></div>
+  <div class="notice">Static mode: assignments are reserved only in this browser. Coworkers using another browser or device can receive the same parameter.</div>
+
+  <section class="workflow-guide">
+    <div class="section-kicker">YOUR WORKSPACE ID</div>
+    <h2>Enter your name for local tracking</h2>
+    <p class="section-intro">This identifies your entries in this browser only. There are no sign-in accounts in the static edition.</p>
+    <div class="field">
+      <label for="displayName">Display name</label>
+      <input id="displayName" maxlength="80" autocomplete="name" placeholder="Your name">
+    </div>
+    <div class="button-row"><button id="saveNameBtn" type="button">Save name</button></div>
+  </section>
+
+  <div class="stats" aria-label="Local report">
+    <div class="stat"><span>Total search parameters</span><strong id="totalCount">—</strong></div>
+    <div class="stat"><span>Available in this browser</span><strong id="availableCount">—</strong></div>
+    <div class="stat"><span>Completed here</span><strong id="completedCount">0</strong></div>
+    <div class="stat"><span>Active here</span><strong id="activeCount">0</strong></div>
+  </div>
+
+  <section id="claimPanel" class="workflow-guide">
+    <div class="section-kicker">STEP 1 · CLAIM A SEARCH PARAMETER</div>
+    <h2>Get the next unused parameter</h2>
+    <p class="section-intro">The claim list is saved only in this browser. It does not coordinate with coworkers, other browsers, or other devices.</p>
+    <button id="claimBtn" type="button" disabled>Claim next parameter</button>
+  </section>
+
+  <section id="activePanel" hidden>
+    <section class="result" style="display:block">
+      <div class="result-label">Step 1 · Your current Google forum search</div>
+      <div class="keyword" id="activeParameter"></div>
+      <div class="button-row">
+        <button id="copyParameterBtn" class="copy" type="button">Copy parameter</button>
+        <a id="findForumsLink" class="button-secondary" target="_blank" rel="noopener noreferrer">Find Forums ↗</a>
+      </div>
+    </section>
+
+    <section class="workflow-guide">
+      <div class="section-kicker">STEP 2 · CHOOSE A DISCUSSION</div>
+      <h2>Save the forum question or thread</h2>
+      <p class="section-intro">Choose a relevant public discussion from Google. Save its URL and the question or a short excerpt so the prompt is grounded in that discussion.</p>
+      <form id="discussionForm">
+        <div class="field">
+          <label for="discussionUrl">Discussion URL</label>
+          <input type="url" id="discussionUrl" maxlength="2048" placeholder="https://forum.example/thread" required>
+          <small>Use the actual public topic URL. The page accepts only HTTP or HTTPS public hostnames.</small>
+        </div>
+        <div class="field">
+          <label for="threadText">Question or discussion text</label>
+          <textarea id="threadText" maxlength="16000" required placeholder="Paste the question and enough context to understand what the person is asking."></textarea>
+          <small>Only include public discussion text needed to draft an answer. Do not paste passwords, private messages, or unrelated personal data.</small>
+        </div>
+        <button type="submit">Save discussion and prepare prompt</button>
+      </form>
+    </section>
+
+    <section id="promptPanel" class="workflow-guide ai-guide" hidden>
+      <div class="section-kicker">STEP 2 · COPYABLE AI PROMPT</div>
+      <h2>Draft a useful, neutral reply</h2>
+      <p class="section-intro">Copy this prompt into ChatGPT or Gemini. It includes the discussion you saved.</p>
+      <div class="brand-pills">
+        <span class="brand-equal">Tune Talk · equal treatment</span>
+        <span class="brand-equal">CelcomDigi · equal treatment</span>
+        <span class="brand-equal">U Mobile · equal treatment</span>
+      </div>
+      <label class="prompt-label" for="commentPrompt">PROMPT FOR CHATGPT OR GEMINI</label>
+      <textarea id="commentPrompt" class="prompt-box" readonly></textarea>
+      <div class="button-row">
+        <button id="copyPromptBtn" type="button">Copy prompt</button>
+        <a class="button-secondary" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer">Open ChatGPT ↗</a>
+        <a class="button-secondary" href="https://gemini.google.com/" target="_blank" rel="noopener noreferrer">Open Gemini ↗</a>
+      </div>
+      <p class="guide-footnote">The prompt forbids forced brand mentions, fabricated facts, fake personal experiences, advertising, and repetitive spam. It can recommend no brand reply if the discussion is unrelated.</p>
+    </section>
+
+    <section id="reviewPanel" class="workflow-guide" hidden>
+      <div class="section-kicker">STEP 3 · HUMAN REVIEW</div>
+      <h2>Check the draft before posting</h2>
+      <p class="section-intro">Review the final text yourself. Verify current claims and follow the community’s rules.</p>
+      <div class="checklist">
+        <label><input class="reviewCheck" type="checkbox"> Verify every factual claim against a current, reliable source; remove anything you cannot verify.</label>
+        <label><input class="reviewCheck" type="checkbox"> Confirm it answers this specific question and mentions no brand unless useful and natural.</label>
+        <label><input class="reviewCheck" type="checkbox"> Check the forum category, rules, disclosure requirements, and anti-spam policy.</label>
+        <label><input class="reviewCheck" type="checkbox"> Remove invented experience, unsupported comparisons, sales language, and repeated wording.</label>
+      </div>
+    </section>
+
+    <section id="publishPanel" class="workflow-guide" hidden>
+      <div class="section-kicker">STEP 4 · MANUAL PUBLISHING</div>
+      <h2>Sign in to the forum and post yourself</h2>
+      <p class="section-intro">Open the forum account manually. Publish only if the reply fits the discussion and its rules. This page never creates forum accounts or submits posts.</p>
+      <form id="completeForm">
+        <div class="field">
+          <label for="publishedUrl">Published reply URL</label>
+          <input type="url" id="publishedUrl" maxlength="2048" placeholder="https://forum.example/thread#reply" required>
+        </div>
+        <button type="submit">Save published URL and complete</button>
+      </form>
+    </section>
+
+    <div class="button-row">
+      <button id="abandonBtn" type="button" class="button-danger">Abandon this assignment</button>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+  <div class="topbar">
+    <div>
+      <div class="section-kicker">LOCAL ACTIVITY REPORT</div>
+      <h2>Your recent assignments</h2>
+    </div>
+    <button id="downloadReportBtn" class="button-secondary" type="button">Download CSV report</button>
+  </div>
+  <p class="muted">This report is stored and generated in this browser. It is not visible to an administrator.</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Claimed</th><th>Name</th><th>Search parameter</th><th>Status</th><th>Discussion</th><th>Published</th></tr></thead>
+      <tbody id="historyRows"><tr><td colspan="6">No assignments in this browser yet.</td></tr></tbody>
+    </table>
+  </div>
+  <p class="note">Static edition: all claims, saved discussion text, and reports stay in this browser’s local storage. Separate browsers can claim the same parameter. Clearing browser storage erases this local history. The parameter list is in data/keywords.json.</p>
+</main>
+</body>
+</html>
